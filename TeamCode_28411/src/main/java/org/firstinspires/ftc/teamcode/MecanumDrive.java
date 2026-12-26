@@ -1,0 +1,67 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+public class MecanumDrive {
+
+    // Declare Motors
+    DcMotor frontLeftDrive;
+    DcMotor frontRightDrive;
+    DcMotor backLeftDrive;
+    DcMotor backRightDrive;
+
+    /**
+     * Description: Initializes drivetrain
+     * Pre-Condition: hardwareMap must be provided
+     * Post-Condition: HardwareMap properly initialized in Motor Objects with correct directions
+     * @param hardwareMap HardwareMap Object
+     */
+    public MecanumDrive(HardwareMap hardwareMap) {
+
+        frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
+        frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
+        backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
+        backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
+
+        frontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
+        frontRightDrive.setDirection(DcMotor.Direction.REVERSE);
+        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        backRightDrive.setDirection(DcMotor.Direction.REVERSE);
+
+    }
+
+    /**
+     * Description: Moves the drivetrain robot oriented
+     * Pre-Condition: Params must be doubles
+     * Post-Condition: The drivetrain moves as commanded relative to the robot
+     * @param forward value for moving forward or backward
+     * @param right value for strafing left or right
+     * @param rotate value for turning left or right
+     */
+    public void drive(double forward, double right, double rotate) {
+
+        // This calculates the power needed for each wheel based on the amount of forward,
+        // strafe right, and rotate
+        double frontLeftPower = forward + right + rotate;
+        double frontRightPower = forward - right - rotate;
+        double backRightPower = forward + right - rotate;
+        double backLeftPower = forward - right + rotate;
+
+        double maxPower = 1.0;
+
+        // This is needed to make sure we don't pass > 1.0 to any wheel
+        // It allows us to keep all of the motors in proportion to what they should
+        // be and not get clipped
+        maxPower = Math.max(maxPower, Math.abs(frontLeftPower));
+        maxPower = Math.max(maxPower, Math.abs(frontRightPower));
+        maxPower = Math.max(maxPower, Math.abs(backRightPower));
+        maxPower = Math.max(maxPower, Math.abs(backLeftPower));
+
+        frontLeftDrive.setPower(frontLeftPower / maxPower);
+        frontRightDrive.setPower(frontRightPower / maxPower);
+        backLeftDrive.setPower(backLeftPower / maxPower);
+        backRightDrive.setPower(backRightPower / maxPower);
+    }
+}
